@@ -3,9 +3,9 @@
 
 // ---------- Screen Characteristics -----------
 // 1 = Calibrated triangle, 2 = Circle, 3 = Double chevron, 4 = Aircraft HUD,  5 = Biohazard
-#define RETICLE_STYLE 4       // [1 - 5]
+#define RETICLE_STYLE 5       // [1 - 5]
 #define RETICLE_X 64          // [0 - 128] crosshair x-coords 
-#define RETICLE_Y 10           // [9 - 55] y - coords
+#define RETICLE_Y 20           // [9 - 55] y - coords
 #define OLED_REFRESH_MS 50UL
 
 #define BOOT_ANIMATION 2  
@@ -26,10 +26,10 @@
 #define MOTOR2_MIN_RUNNING_PWM 140
 #define DEFAULT_MOTOR1_SPEED 150
 #define DEFAULT_MOTOR2_SPEED 160
-#define RPM_AT_PWM_150 5100.0f
+#define RPM_AT_PWM_150 4700.0f
 #define RPM_AT_PWM_180 6050.0f
-#define RPM_AT_PWM_220 7150.0f
-#define RPM_AT_PWM_255 8350.0f
+#define RPM_AT_PWM_220 8650.0f
+#define RPM_AT_PWM_255 12000.0f
 #define RPM_KP 0.0400f
 #define RPM_KI 0.0060f
 #define RPM_KD 0.0010f
@@ -38,10 +38,10 @@
 
 #define SERVO_REST_ANGLE 0
 #define SERVO_FIRE_ANGLE 180
-#define FULL_AUTO_PUSH_MS 125                 // [100 - 500] how long servo pushes on a shot
-#define FULL_AUTO_RETURN_MS 130               // [100 - 500] how long servo retracts on a shot
-#define M1_TRIGGER_BOOST_MS 500UL             // [0 - 1000] milliseconds to boost M1 speed after shot
-#define M1_RECOVERY_MS_PER_PWM 0UL            // [0 - 20] milliseconds of delay added whem m1 speed is slowed by 1 unit
+#define FULL_AUTO_PUSH_MS 250
+#define FULL_AUTO_RETURN_MS 260
+#define M1_TRIGGER_BOOST_MS 500UL
+#define M1_RECOVERY_MS_PER_PWM 5UL
 
 // ---------- Power button state control ----------
 #define POWER_BUTTON_DOUBLE_TAP_MS 300UL
@@ -67,8 +67,7 @@ struct __attribute__((packed)) ShotRecord {
 };
 
 // ---------- Battery ----------
-#define ADC_REF_BUCK 4.80f              // [0.0 - 5.0] Adjsut to measured value between 5V and GND on arduino
-#define ADC_REF_USB_SAFE 4.03f          // [0.0 - 5.0] Adjsut to measured value between 5V and GND on arduino
+#define BANDGAP_MV 1100L
 #define BATTERY_DIVIDER_RATIO 2.491f    // from voltage divider resistor values
 #define R_TOP 1000000.0f
 #define R_BOTTOM 680000.0f
