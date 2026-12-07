@@ -68,8 +68,7 @@ struct __attribute__((packed)) ShotRecord {
 };
 
 // ---------- Battery ----------
-#define ADC_REF_BUCK 4.80f              // [0.0 - 5.0] Adjsut to measured value between 5V and GND on arduino
-#define ADC_REF_USB_SAFE 4.03f          // [0.0 - 5.0] Adjsut to measured value between 5V and GND on arduino
+#define BANDGAP_MV 1100L
 #define BATTERY_DIVIDER_RATIO 2.491f    // from voltage divider resistor values
 #define R_TOP 1000000.0f
 #define R_BOTTOM 680000.0f

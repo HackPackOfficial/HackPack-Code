@@ -135,11 +135,11 @@ int drawBaseReticle() {
       // Upper outer lobe
       display.drawLine(cx - 3, cy - 3, cx - 3, cy - 8, SSD1306_WHITE);
       display.drawLine(cx - 3, cy - 8, cx - 2, cy - 9, SSD1306_WHITE);
-      display.drawLine(cx - 2, cy - 10, cx - 1, cy - 11, SSD1306_WHITE);
+      display.drawLine(cx - 2, cy - 10, cx - 2, cy - 10, SSD1306_WHITE);
 
       display.drawLine(cx + 3, cy - 3, cx + 3, cy - 8, SSD1306_WHITE);
       display.drawLine(cx + 3, cy - 8, cx + 2, cy - 9, SSD1306_WHITE);
-      display.drawLine(cx + 2, cy - 10, cx, cy - 11, SSD1306_WHITE);
+      display.drawLine(cx + 2, cy - 10, cx + 2, cy - 10, SSD1306_WHITE);
 
       // Inner upper arc
       display.drawLine(cx - 4, cy - 3, cx - 3, cy - 5, SSD1306_WHITE);
@@ -305,9 +305,14 @@ bool initOLED() {
   i2cBusRecover();
   Wire.begin();
   Wire.setClock(100000);
-  Wire.setWireTimeout(3000, true);
-  for (int attempt = 0; attempt < 3; attempt++) {
+  // SSD1315 needs a longer power-on reset than SSD1306. On the main-board
+  // USB port (via CH340C + charger) the 5V rail ramps even slower, so give
+  // the panel plenty of time to settle before the first I2C transaction.
+  Wire.setWireTimeout(20000, true);
+  delay(100);
+  for (int attempt = 0; attempt < 5; attempt++) {
     if (display.begin(SSD1306_SWITCHCAPVCC, OLED_ADDR)) {
+      delay(50);   // let the internal charge-pump/regulator settle
       display.ssd1306_command(SSD1306_SEGREMAP | 0x0);
       display.setRotation(2);   // 180 degrees for your new display
       updateBatteryCache();

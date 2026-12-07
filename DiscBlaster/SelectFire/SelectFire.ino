@@ -26,9 +26,18 @@ void setup() {
 
   pinMode(HOLD_PIN, OUTPUT);
   pinMode(WAKE_BTN, INPUT);   // external pulldown on PCB
-  delay(50);                  // let D8 settle
+  delay(200);                 // let D8 settle (extended for main-board slow 5V rise)
 
-  batteryWakeMode = digitalRead(WAKE_BTN) == HIGH;
+  // A real button wake keeps WAKE_BTN HIGH continuously; a power-on transient
+  // is a brief glitch. Sample several times and treat any LOW as "not held".
+  batteryWakeMode = true;
+  for (int i = 0; i < 8; i++) {
+    if (digitalRead(WAKE_BTN) == LOW) {
+      batteryWakeMode = false;
+      break;
+    }
+    delay(5);
+  }
 
   // Only latch the main power board after a real physical-button wake.
   // In USB SAFE mode HOLD stays LOW, so unplugging USB powers the Nano off
@@ -68,7 +77,12 @@ void setup() {
 
   showHackPackBootAnimation();
 
-  showStartupSafetyWarnings();
+  if (batteryWakeMode) {
+      showStartupSafetyWarnings();
+  } else {
+      drawOLED(0, cachedBatteryPercent, cachedBatteryVoltage);
+      display.display();
+  }
 
   // Hall sensor after display is stable
   attachInterrupt(digitalPinToInterrupt(HALL_PIN), onHallPulse, RISING);

@@ -44,13 +44,15 @@ void toggleFlywheels() {
   }
 }
 
+
+
 void shutdownBlaster() {
   saveLifetimeShots(true);
 
-  // Make everything safe first
+  // Shut down motors
   stopFlywheels();
 
-
+  // Show POWERING OFF message
   display.clearDisplay();
   display.setTextSize(1);
   display.setTextColor(SSD1306_WHITE);
@@ -60,28 +62,35 @@ void shutdownBlaster() {
 
   delay(300);
 
-  // Release battery/main-board latch.
+  // Release MOSFET power latch
   digitalWrite(HOLD_PIN, LOW);
 
-  // Normally the Nano loses power here.
-  // If execution continues, USB must still be powering it.
-  delay(1000);
+  // If arudino is still powered after 3s
+  // Without USB, Arduino should lose power.
+  delay(3000);
 
-  // We survived releasing the battery latch -> enter USB SAFE mode.
+  // Switch software into USB SAFE mode
   batteryWakeMode = false;
+  flywheelsEnabled = false;
+  powerButtonArmed = false;
 
-  display.clearDisplay();
-  display.setTextSize(1);
-  display.setTextColor(SSD1306_WHITE);
+  // Draw USB SAFE MODE 
+  drawOLED(0, cachedBatteryPercent, cachedBatteryVoltage);
+  display.display();
 
-  display.setCursor(32, 12);
-  display.print(F("USB SAFE MODE"));
+  // Allow the power rails to settle.
+  delay(300);
 
-  display.setCursor(17, 28);
-  display.print(F("Charging / Program"));
+  // If execution reaches here, external
+  // power is still keeping Arduino alive.
+  Serial.println(F("POWER: USB SAFE MODE"));
 
+  // Refresh the normal USB SAFE screen
+  updateBatteryCache();
+  drawOLED(0, cachedBatteryPercent, cachedBatteryVoltage);
   display.display();
 }
+
 
 void handlePowerButton() {
   static bool pendingSingleTap = false;
@@ -156,8 +165,18 @@ void handlePowerButton() {
 void handleUSBModeButton() {
   static bool lastButtonState = LOW;
   static unsigned long pressStart = 0;
+  static bool releasedInUSBMode = false;
 
   bool buttonState = digitalRead(WAKE_BTN);
+
+  // Require button release before allowing USB wake
+  if (!releasedInUSBMode) {
+    if (buttonState == LOW) {
+      releasedInUSBMode = true;
+    }
+    lastButtonState = LOW;
+    return;
+  }
 
   // Rising edge: physical button pressed
   if (buttonState == HIGH && lastButtonState == LOW) {
@@ -190,7 +209,8 @@ void handleUSBModeButton() {
 
     // Reset whatever button state your normal handler uses here
     lastButtonState = LOW;
-
+    releasedInUSBMode = false;
+    
     // Show the same safety warnings used during a normal battery startup.
     showStartupSafetyWarnings();
 
