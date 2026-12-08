@@ -16,6 +16,12 @@
 // and set BLSTR_DEBUG_VCC back to 0.
 #define BLSTR_DEBUG_VCC 0
 
+// Fallback for a config.h saved before BANDGAP_MV existed (it had the old
+// ADC_REF_BUCK / ADC_REF_USB_SAFE constants instead).
+#ifndef BANDGAP_MV
+#define BANDGAP_MV 1100L
+#endif
+
 long readVccMillivolts() {
   // Select internal 1.1V bandgap channel with AVCC as reference,
   // then back-calculate the actual AVCC voltage.
